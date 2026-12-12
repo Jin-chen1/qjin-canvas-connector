@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Q金画布连接器</title>
+<style>
+  :root{color-scheme:dark;--bg:#141414;--card:#1d1d1d;--line:#2c2c2c;--text:#f2f2f2;--muted:#9a9a9a;--accent:#1bb5c0;--accent-ink:#06282b;--warn:#f5b84a;--ok:#5ad08f;--bad:#f2685f}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+  body{padding:16px 20px 20px;user-select:none}
+  body.mac{padding-left:86px}
+  header{display:flex;align-items:flex-end;justify-content:space-between;padding:10px 4px 14px}
+  h1{margin:0;font-size:20px;font-weight:600}
+  header p{margin:2px 0 0;color:var(--muted);font-size:12px}
+  .pill{flex:none;padding:3px 12px;border-radius:999px;font-size:12px;background:#2a2a2a;color:var(--muted)}
+  .pill.on{background:var(--accent);color:var(--accent-ink)}
+  .pill.busy{background:var(--warn);color:#2b1d00}
+  .pill.bad{background:#46211f;color:#ffb4ad}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+  .card h2{margin:0 0 10px;font-size:14px;font-weight:600}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .grow{flex:1;min-width:0}
+  .muted{color:var(--muted)}
+  .small{font-size:12px}
+  .ok{color:var(--ok)}
+  .bad{color:var(--bad)}
+  button{font:inherit;font-size:13px;color:var(--text);background:#2a2a2a;border:1px solid #3a3a3a;border-radius:8px;padding:6px 14px;cursor:pointer}
+  button:hover{background:#333}
+  button:disabled{opacity:.5;cursor:default}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  button.primary:hover{background:#28c6d1}
+  button.danger{background:#46211f;border-color:#6b3230;color:#ffb4ad}
+  button.mini{font-size:12px;padding:2px 10px;vertical-align:1px}
+  input{flex:1;min-width:0;font:inherit;font-size:13px;color:var(--text);background:#121212;border:1px solid #3a3a3a;border-radius:8px;padding:6px 10px}
+  ul{list-style:none;margin:0;padding:0}
+  li{padding:8px 0;border-top:1px solid var(--line);display:flex;gap:12px;align-items:baseline}
+  li:first-child{border-top:0;padding-top:0}
+  li .name{flex:none;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  li .meta{flex:1;min-width:0;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  pre{margin:10px 0 0;padding:10px 12px;max-height:150px;overflow:auto;background:#0f0f0f;border:1px solid var(--line);border-radius:8px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;user-select:text}
+  .note{margin:8px 0 0;color:var(--muted);font-size:12px}
+  #error{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#3a1c1a;border:1px solid #6b3230;color:#ffc9c3;white-space:pre-wrap;user-select:text}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Q金画布连接器</h1>
+    <p>在本机豆包工作里执行 Q金画布的视频生成任务，并把成片回传给画布</p>
+  </div>
+  <span id="state" class="pill">读取中</span>
+</header>
+<div id="error" hidden></div>
+
+<section class="card">
+  <h2>运行状态</h2>
+  <div class="row">
+    <div class="grow">
+      <div>豆包工作：<b id="found">—</b>　登录：<b id="login">—</b>　执行器：<b id="worker">—</b></div>
+      <div style="margin-top:4px">飞书登录：<b id="feishu">—</b>　<button id="feishu-action" class="mini">登录飞书</button> <span id="feishu-note" class="muted small"></span></div>
+      <div class="muted small" style="margin-top:2px">设备码 <span id="device">—</span></div>
+    </div>
+    <button id="open-login">打开豆包工作</button>
+    <button id="verify">验证登录</button>
+    <button id="toggle" class="primary">启动</button>
+  </div>
+  <p class="note">运行时豆包工作会在后台被驱动。第一次使用请先点「打开豆包工作」完成登录，再点「验证登录」。在 Mac 上豆园和连接器不能同时驱动豆包工作，请只开其中一个。</p>
+  <p class="note">连接线上的 Q金画布需要先登录飞书，登录状态保存在本机。飞书登录失效时连接器暂停接单，重新登录后自动恢复。</p>
+</section>
+
+<section class="card">
+  <h2>画布配对</h2>
+  <ul id="paired"><li class="muted small">还没有配对的画布</li></ul>
+  <div class="row" style="margin-top:12px">
+    <input id="pair-input" placeholder="也可以在这里粘贴配对链接" spellcheck="false">
+    <button id="pair">连接</button>
+  </div>
+  <p class="note">在 Q金画布页面的「连接本机设备」里点击「唤起连接器」发起配对，连接器会弹出确认窗口。没有弹出时，复制页面上的「连接器链接」粘贴到上面。</p>
+</section>
+
+<section class="card">
+  <h2>最近任务</h2>
+  <ul id="records"><li class="muted small">还没有处理过任务</li></ul>
+</section>
+
+<section class="card">
+  <h2>日志</h2>
+  <div class="row">
+    <button id="open-logs">打开日志文件夹</button>
+    <button id="copy-logs">复制日志</button>
+    <button id="download-logs">下载日志</button>
+    <span id="log-dir" class="muted small grow" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+  </div>
+  <pre id="logs" hidden></pre>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+// macOS 上窗口左上角是系统的红黄绿按钮，标题要让开。
+if(window.connector.platform==='darwin')document.body.classList.add('mac');
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let snap=null,logOpen=false,busy=false;
+async function run(action,data){
+  if(busy)return;
+  busy=true;
+  try{snap=await window.connector.invoke(action,data);render();}
+  catch(e){$('error').hidden=false;$('error').textContent=e?.message||String(e);}
+  finally{busy=false;}
+}
+async function refresh(){try{snap=await window.connector.invoke('snapshot');render();}catch(e){$('state').textContent='读取失败';}}
+function render(){
+  if(!snap)return;
+  const on=snap.on,starting=snap.starting;
+  const state=$('state');
+  state.className='pill'+(on?' on':snap.error?' bad':starting?' busy':'');
+  state.textContent=starting?'启动中':on?'运行中':'未启动';
+  $('error').hidden=!snap.error;
+  $('error').textContent=snap.error||'';
+  $('found').textContent=snap.found?'已找到':'未安装';
+  $('found').className=snap.found?'ok':'bad';
+  const signed=snap.status?.signedIn;
+  $('login').textContent=signed?'已登录':on?'未登录':'—';
+  $('login').className=signed?'ok':on?'bad':'';
+  $('worker').textContent=snap.worker?.running?'已上线，正在接单':on?'未上线':'—';
+  $('worker').className=snap.worker?.running?'ok':'';
+  $('device').textContent=snap.device||'—';
+  const feishu=snap.feishu||{},feishuIn=feishu.status==='logged-in';
+  $('feishu').textContent=feishuIn?(feishu.userName?`已登录（${feishu.userName}）`:'已登录'):'未登录';
+  $('feishu').className=feishuIn?'ok':feishu.status==='logged-out'&&snap.feishuNeeded?'bad':'';
+  $('feishu-note').textContent=snap.feishuPaused?'飞书未登录，已暂停接单':feishu.status==='logged-out'&&snap.feishuNeeded?'登录后才能连接线上画布':'';
+  const feishuAction=$('feishu-action');
+  feishuAction.textContent=feishuIn?'退出登录':'登录飞书';
+  feishuAction.className='mini '+(feishuIn?'danger':snap.feishuNeeded?'primary':'');
+  const toggle=$('toggle');
+  toggle.textContent=on?'停止':'启动';
+  toggle.className=on?'danger':'primary';
+  toggle.disabled=starting;
+  $('verify').disabled=starting;
+  const paired=$('paired');
+  paired.innerHTML=snap.paired.length
+    ?snap.paired.map(b=>`<li><span class="name">${esc(b.label)}</span><span class="meta">${esc(b.userName||b.userId)}</span><span class="${b.online?'ok':'muted'} small">${b.loginRequired&&snap.feishuPaused?'飞书未登录，已暂停':b.online?'在线':'离线'}</span></li>`).join('')
+    :'<li class="muted small">还没有配对的画布</li>';
+  const records=$('records');
+  records.innerHTML=snap.records.length
+    ?snap.records.map(r=>`<li><span class="name">${esc(r.status)}</span><span class="meta">${esc(r.from||'画布视频')} · ${esc(r.model||'')} · ${esc(r.time||'')} · 用时 ${esc(r.duration||'—')}</span></li>`).join('')
+    :'<li class="muted small">还没有处理过任务</li>';
+  $('log-dir').textContent=snap.logDir||'';
+}
+$('toggle').onclick=()=>run('toggle');
+$('open-login').onclick=()=>run('open-login');
+$('verify').onclick=()=>run('verify-login');
+// 登录窗口关闭之前不占用界面：期间状态照常刷新，登录成功后界面自己更新。
+$('feishu-action').onclick=()=>{
+  if(busy)return;
+  if(snap?.feishu?.status==='logged-in'){run('feishu-logout');return;}
+  window.connector.invoke('feishu-login',{}).then(refresh).catch(e=>{$('error').hidden=false;$('error').textContent=e?.message||String(e);});
+};
+$('pair').onclick=()=>{const value=$('pair-input').value.trim();if(value)run('pair',value);};
+$('open-logs').onclick=()=>run('open-logs');
+$('copy-logs').onclick=async()=>{const r=await window.connector.invoke('logs',{});$('logs').hidden=false;$('logs').textContent=r.text||'';};
+$('download-logs').onclick=async()=>{const r=await window.connector.invoke('download-logs');if(!r.canceled)$('logs').hidden=true;};
+window.connector.onLogs(async()=>{logOpen=true;const r=await window.connector.invoke('logs',{});$('logs').hidden=false;$('logs').textContent=r.text||'';});
+setInterval(()=>{if(!busy)refresh();},2000);
+refresh();
+</script>
+</body>
+</html>

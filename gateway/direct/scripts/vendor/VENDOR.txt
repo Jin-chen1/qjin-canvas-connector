@@ -1,0 +1,11 @@
+Vendored pure-Python packages so a packaged login verify does not download them from GitHub.
+
+ccl_chromium_reader 0.3.19
+upstream commit ad37443541dd91dac3ac1fb2eecaeb8693f36815
+The upstream pin of ccl_simplesnappy was a git URL. This copy depends on ccl_simplesnappy==0.4 from the sibling directory instead.
+
+ccl_simplesnappy 0.4
+upstream commit 3d085230baa8c46cf2090ebba29bf6e8eab31087
+
+Both packages are MIT licensed. See the LICENSE file in each directory.
+PyPI packages (browser-cookie3, Brotli, zstd, and their Windows extras) are still resolved by uv from the package index.

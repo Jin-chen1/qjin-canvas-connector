@@ -1,0 +1,74 @@
+{
+  "name": "qjin-canvas-connector",
+  "productName": "Q金画布连接器",
+  "version": "1.2.1",
+  "description": "Q金画布连接器：在本机豆包工作里执行 Q金画布的视频和图片生成任务，并把成片、图片回传给画布",
+  "private": true,
+  "type": "module",
+  "main": "desktop/main.mjs",
+  "scripts": {
+    "sync": "node scripts/sync-gateway.mjs",
+    "prepare:runtime": "node scripts/prepare-runtime.mjs",
+    "protect": "node scripts/protect-sources.mjs",
+    "verify-package": "node scripts/verify-package.mjs",
+    "start": "node scripts/sync-gateway.mjs && electron .",
+    "test": "node --test test/feishu-session.test.mjs",
+    "test:electron": "electron test/feishu-login.electron.mjs",
+    "build:mac": "node scripts/sync-gateway.mjs && node scripts/prepare-runtime.mjs && node scripts/protect-sources.mjs && electron-builder --mac dir dmg --arm64 --publish never && node scripts/verify-package.mjs"
+  },
+  "devDependencies": {
+    "electron": "^40.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "cn.beangarden.qjinconnector",
+    "productName": "Q金画布连接器",
+    "directories": {
+      "output": "dist",
+      "app": "dist/protected-src"
+    },
+    "files": [
+      "desktop/**",
+      "gateway/**",
+      "ui/**",
+      "package.json"
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "gateway/direct/**",
+      "gateway/src/official-video.mjs"
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "resetAdHocDarwinSignature": true
+    },
+    "npmRebuild": false,
+    "icon": "build/icon.png",
+    "mac": {
+      "identity": null,
+      "protocols": [
+        {
+          "name": "Q金画布连接器配对",
+          "schemes": [
+            "qjin-canvas"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.icns",
+      "extraResources": [
+        {
+          "from": "build/runtime/darwin-${arch}",
+          "to": "runtime"
+        }
+      ],
+      "artifactName": "${productName}-${version}-${arch}.${ext}",
+      "minimumSystemVersion": "13.5.0"
+    }
+  }
+}

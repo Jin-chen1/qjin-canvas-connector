@@ -1,0 +1,8 @@
+LICENSE
+pyproject.toml
+ccl_simplesnappy/__init__.py
+ccl_simplesnappy/ccl_simplesnappy.py
+ccl_simplesnappy.egg-info/PKG-INFO
+ccl_simplesnappy.egg-info/SOURCES.txt
+ccl_simplesnappy.egg-info/dependency_links.txt
+ccl_simplesnappy.egg-info/top_level.txt

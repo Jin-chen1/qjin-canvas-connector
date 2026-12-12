@@ -1,0 +1,16 @@
+Metadata-Version: 2.4
+Name: ccl_chromium_reader
+Version: 0.3.19
+Summary: (Sometimes partial) Python re-implementations of the technologies involved in reading various data sources in Chrome-esque applications.
+Author-email: Alex Caithness <research@cclsolutionsgroup.com>
+Keywords: digital forensics,dfir,chrome,chromium,browser
+Classifier: Programming Language :: Python :: 3
+Classifier: License :: OSI Approved :: MIT License
+Classifier: Operating System :: OS Independent
+Classifier: Development Status :: 4 - Beta
+Requires-Python: >=3.10
+License-File: LICENSE
+Requires-Dist: Brotli<1.3,>=1.2.1
+Requires-Dist: zstd==1.5.7.2
+Requires-Dist: ccl_simplesnappy==0.4
+Dynamic: license-file
