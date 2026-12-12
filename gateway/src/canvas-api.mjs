@@ -105,7 +105,7 @@ export class CanvasAPI {
       ...info,
       ...this.identity(),
       apiVersion: 1,
-      requiredCapabilities: ["deviceBindingV1", "imageTaskV1"],
+      requiredCapabilities: ["deviceBindingV1", "imageTaskV1", "textTaskV1"],
     }, { signal })
     if (result.capabilities?.deviceBindingV1 !== true) {
       throw new CanvasApiError("画布版本尚未支持设备隔离，请先升级画布后端", 403, "SERVER_UPGRADE_REQUIRED")

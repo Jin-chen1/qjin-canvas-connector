@@ -12,7 +12,7 @@
     "protect": "node scripts/protect-sources.mjs",
     "verify-package": "node scripts/verify-package.mjs",
     "start": "node scripts/sync-gateway.mjs && electron .",
-    "test": "node --test test/feishu-session.test.mjs",
+    "test": "node --test test/feishu-session.test.mjs test/canvas-text.test.mjs",
     "test:electron": "electron test/feishu-login.electron.mjs",
     "build:mac": "node scripts/sync-gateway.mjs && node scripts/prepare-runtime.mjs && node scripts/protect-sources.mjs && electron-builder --mac dir dmg --arm64 --publish never && node scripts/verify-package.mjs"
   },

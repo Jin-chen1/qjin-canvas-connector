@@ -26,6 +26,7 @@ import {
   workerDir,
 } from "./canvas-tasks.mjs"
 import { executeImageTask, isImageTask } from "./canvas-image.mjs"
+import { executeTextTask, isTextTask, textModelsOf } from "./canvas-text.mjs"
 
 export { DEFAULT_CANVAS_BASE_URL }
 const MAGPIE_STATE = path.join(os.homedir(), "Library/Application Support/Magpie Canvas Worker/canvas-magpie-state")
@@ -152,6 +153,7 @@ export function describeWorker({ pool, running, currentTaskId, taskStates } = {}
     acceptingTasks: !!running,
     // Protocol requires a positive integer; local direct execution has no concurrency cap.
     maxConcurrent: pool?.generateVideo ? 2147483647 : 1,
+    textModels: textModelsOf(pool),
     activeTaskCount: ids.length,
     currentTaskId: ids[0] ?? null,
     currentTaskIds: ids,
@@ -380,6 +382,7 @@ export class CanvasWorker {
 
   async execute(task) {
     if (this.taskStates.has(task.taskId)) return
+    if (isTextTask(task) || this.unsavedDeliveries.get(task.taskId)?.kind === "text") return executeTextTask(this, task)
     if (isImageTask(task) || isImageTask(task, path.join(this.creds?.workDir || "", task.taskId)) ||
         this.unsavedDeliveries.get(task.taskId)?.kind === "image") return executeImageTask(this, task)
     const state = { phase: "处理中", progress: 0, startedAt: Date.now() }

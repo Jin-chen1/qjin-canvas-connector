@@ -67,15 +67,21 @@ const patches = {
   ],
   'gateway/src/canvas-worker.mjs': [
     ['deviceName: "豆园",', 'deviceName: "Q金画布连接器",'],
+    // 文本任务：把当前豆包工作账号可用的文字模型随连接和心跳一起报给画布
+    [
+      '    maxConcurrent: pool?.generateVideo ? 2147483647 : 1,\n',
+      '    maxConcurrent: pool?.generateVideo ? 2147483647 : 1,\n    textModels: textModelsOf(pool),\n',
+    ],
     ['豆园暂不接单以免抢任务', '连接器暂不接单以免抢任务'],
     // 图片任务：豆园的执行器只处理视频，这里把图片任务转给连接器自己的 canvas-image.mjs
     [
       '} from "./canvas-tasks.mjs"\n',
-      '} from "./canvas-tasks.mjs"\nimport { executeImageTask, isImageTask } from "./canvas-image.mjs"\n',
+      '} from "./canvas-tasks.mjs"\nimport { executeImageTask, isImageTask } from "./canvas-image.mjs"\nimport { executeTextTask, isTextTask, textModelsOf } from "./canvas-text.mjs"\n',
     ],
     [
       '    if (this.taskStates.has(task.taskId)) return\n    const state = { phase: "处理中"',
       '    if (this.taskStates.has(task.taskId)) return\n' +
+      '    if (isTextTask(task) || this.unsavedDeliveries.get(task.taskId)?.kind === "text") return executeTextTask(this, task)\n' +
       '    if (isImageTask(task) || isImageTask(task, path.join(this.creds?.workDir || "", task.taskId)) ||\n' +
       '        this.unsavedDeliveries.get(task.taskId)?.kind === "image") return executeImageTask(this, task)\n' +
       '    const state = { phase: "处理中"',
@@ -111,7 +117,7 @@ const patches = {
   ],
   'gateway/src/canvas-api.mjs': [
     // 图片任务：连接器声明支持图片，上传时允许图片文件，并把「这台电脑已被禁用」列为绑定失效
-    ['requiredCapabilities: ["deviceBindingV1"]', 'requiredCapabilities: ["deviceBindingV1", "imageTaskV1"]'],
+    ['requiredCapabilities: ["deviceBindingV1"]', 'requiredCapabilities: ["deviceBindingV1", "imageTaskV1", "textTaskV1"]'],
     ['  "SERVER_UPGRADE_REQUIRED",\n])', '  "SERVER_UPGRADE_REQUIRED",\n  "DEVICE_BANNED",\n])'],
     ['  uploadFilename(file) {', '  uploadFilename(file, kind = "video") {'],
     [
