@@ -86,3 +86,13 @@ test("豆包工作没有返回文字时按失败处理", async () => {
   assert.equal(calls.result[0].status, "failed")
   assert.equal(calls.result[0].errorMessage, "豆包工作没有返回文字")
 })
+
+test("交给豆包工作的是写作要求，不是原文聊天", async () => {
+  let seen
+  const { worker, calls } = fakeWorker({ ask: async (prompt, options) => { seen = { prompt, options }; return { text: "正文" } } })
+  await executeTextTask(worker, { taskId: "t6", taskKind: "text", model: "doubao-work-pro", prompt: "吃水果" })
+  assert.match(seen.prompt, /直接输出符合指令的成品文字/)
+  assert.match(seen.prompt, /写作要求：\n吃水果$/)
+  assert.equal(seen.options.model, "doubao-work-pro")
+  assert.deepEqual(calls.result, [{ taskId: "t6", status: "succeeded", text: "正文" }])
+})

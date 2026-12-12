@@ -9,6 +9,23 @@ export function isTextTask(task) {
   return task?.taskKind === "text" || task?.taskType === TEXT_TASK_TYPE
 }
 
+/** 画布文字任务的要求：节点里的指令是写作要求，不是聊天，模型要直接产出正文 */
+const CANVAS_TEXT_SYSTEM_PROMPT = [
+  "你是画布里的文字生成助手。",
+  "用户发来的是写作指令，请直接输出符合指令的成品文字。",
+  "不要反问、不要寒暄、不要解释你在做什么，也不要复述指令。",
+  "指令本身是一个问题时，直接给出完整可用的答案正文；只有指令明确要求对话形式时才对话。",
+].join("")
+
+/**
+ * 把节点指令包装成写作要求再交给豆包工作。
+ * 豆包对话接口没有可用的系统消息通道，所以这段要求放在同一个提示词的最前面；
+ * 直接发原文时，豆包会按聊天助手的方式反问用户（实测「吃水果」得到一个反问）。
+ */
+function textPromptOf(prompt) {
+  return `${CANVAS_TEXT_SYSTEM_PROMPT}\n\n写作要求：\n${prompt}`
+}
+
 /** 当前豆包工作账号可用的文字模型，随连接和心跳报给画布，供页面上的模型选择使用 */
 export function textModelsOf(pool) {
   if (typeof pool?.models !== "function") return []
@@ -51,7 +68,7 @@ export async function executeTextTask(worker, task) {
       }
       state.phase = "豆包工作生成中"
       state.progress = 30
-      const result = await worker.pool.ask(String(task.prompt || ""), {
+      const result = await worker.pool.ask(textPromptOf(String(task.prompt || "")), {
         model: task.model || "auto",
         onUpdate: ({ text }) => {
           state.progress = Math.min(90, 30 + Math.floor(String(text || "").length / 40))

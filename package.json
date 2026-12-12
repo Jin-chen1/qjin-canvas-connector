@@ -1,7 +1,7 @@
 {
   "name": "qjin-canvas-connector",
   "productName": "Q金画布连接器",
-  "version": "1.2.1",
+  "version": "1.2.3",
   "description": "Q金画布连接器：在本机豆包工作里执行 Q金画布的视频和图片生成任务，并把成片、图片回传给画布",
   "private": true,
   "type": "module",
